@@ -6,6 +6,7 @@ import { SidebarHeader } from "./SidebarHeader.js"
 import { TreeList } from "./TreeList.js"
 import { useModel } from "#shared/client/use-model.js"
 import type { SidebarModel } from "../model.js"
+import { ICON_CHEVRON } from "../icons.js"
 
 export interface SidebarProps {
   model: SidebarModel
@@ -19,6 +20,7 @@ export function Sidebar({ model }: SidebarProps) {
   const view = model.view.value
   const grouping = model.grouping.value
   const open = model.open.value
+  const pagesOpen = model.pagesOpen.value
   const resizer = model.resizer
   const resizing = resizer.resizing.value
   const width = `min(${resizer.width.value}px, 86vw)`
@@ -41,9 +43,9 @@ export function Sidebar({ model }: SidebarProps) {
   }, [open, width])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || !pagesOpen) return
     previews.element?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" })
-  }, [open, pages, view, grouping])
+  }, [open, pagesOpen, pages, view, grouping])
 
   return (
     <aside
@@ -57,7 +59,17 @@ export function Sidebar({ model }: SidebarProps) {
       style={style}
     >
       <SidebarHeader model={model} />
-      <nav ref={previews.setRoot} className="docserve-sidebar__list" aria-label="Pages">
+      <section className="docserve-sidebar__section" aria-label="Pages">
+        <button
+          type="button"
+          className="docserve-sidebar__section-toggle"
+          aria-expanded={pagesOpen}
+          onClick={model.togglePages}
+        >
+          <span className="docserve-sidebar__section-chevron" data-open={pagesOpen ? "" : undefined} dangerouslySetInnerHTML={{ __html: ICON_CHEVRON }} />
+          Pages
+        </button>
+        {pagesOpen && <nav ref={previews.setRoot} className="docserve-sidebar__list" aria-label="Pages">
         {status === "error"
           ? (
             <div className="docserve-sidebar__empty">
@@ -78,7 +90,8 @@ export function Sidebar({ model }: SidebarProps) {
                 ? <TreeList model={model.tree} currentPage={model.currentPage} />
                 : <PageList model={model} previews={previews} />
               : <p className="docserve-sidebar__empty">No pages</p>}
-      </nav>
+        </nav>}
+      </section>
       <div
         className="docserve-sidebar__resize"
         role="separator"

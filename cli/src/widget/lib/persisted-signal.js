@@ -1,6 +1,6 @@
 // Signal backed by localStorage: read once on creation, written on change.
 import { signal } from "@preact/signals-react"
-import { persisted as persistedStore } from "./storage.js"
+import { persisted as _persisted } from "./storage.js"
 
 /**
  * @template T
@@ -12,7 +12,7 @@ import { persisted as persistedStore } from "./storage.js"
  * @returns {import("@preact/signals-react").Signal<T>}
  */
 export function persisted(key, initial, options = {}) {
-  const store = persistedStore(key, initial, options)
+  const store = _persisted(key, initial, options)
   const value = signal(store.value)
 
   // `subscribe` runs once immediately; skip that write so construction alone
@@ -27,14 +27,4 @@ export function persisted(key, initial, options = {}) {
   })
 
   return value
-}
-
-/**
- * Boolean variant of `persisted`.
- * @param {string} key
- * @param {boolean} [initial]
- * @returns {import("@preact/signals-react").Signal<boolean>}
- */
-export function persistedBool(key, initial = false) {
-  return persisted(key, initial, { parse: (raw) => raw === "true" })
 }

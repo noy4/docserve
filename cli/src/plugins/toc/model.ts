@@ -1,6 +1,7 @@
 import { effect, signal } from "@preact/signals-react"
+import type { Signal } from "@preact/signals-react"
 import type { MouseEvent } from "react"
-import { persistedBool } from "../../widget/lib/persisted-signal.js"
+import { persisted } from "../../widget/lib/persisted-signal.js"
 import { headingHtml } from "./heading-html.js"
 import { buildTree, collectOutline } from "./outline.js"
 
@@ -17,7 +18,7 @@ export interface TocEntry {
 type OutlineNode = ReturnType<typeof buildTree>[number]
 
 export class TocModel {
-  readonly open: ReturnType<typeof persistedBool>
+  readonly open: Signal<boolean>
   readonly headings = signal<HTMLHeadingElement[]>([])
   readonly tree = signal<TocEntry[]>([])
   readonly activeId = signal<string | null>(null)
@@ -29,7 +30,7 @@ export class TocModel {
   #rpc?: RpcContext
 
   constructor(defaultOpen = false, rpc?: RpcContext) {
-    this.open = persistedBool("docserve:toc:open", defaultOpen)
+    this.open = persisted("docserve:toc:open", defaultOpen)
     this.#rpc = rpc
   }
 

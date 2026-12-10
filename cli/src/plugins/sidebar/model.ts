@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals-react"
-import { persisted, persistedBool } from "../../widget/lib/persisted-signal.js"
+import { persisted } from "../../widget/lib/persisted-signal.js"
 import { ResizeModel } from "./resize-model.js"
 import { TreeModel } from "./tree-model.js"
 
@@ -22,7 +22,8 @@ export class SidebarModel {
   readonly grouping = persisted<SidebarGrouping>("docserve:sidebar:grouping", "month")
   readonly tree = new TreeModel(this.pages)
   readonly resizer = new ResizeModel()
-  readonly open = persistedBool("docserve:sidebar:open")
+  readonly open = persisted("docserve:sidebar:open", false)
+  readonly pagesOpen = persisted("docserve:sidebar:pages-open", true)
 
   #rpc: RpcContext
   #request = 0
@@ -55,6 +56,10 @@ export class SidebarModel {
 
   toggleGrouping(): void {
     this.setGrouping(nextGrouping(this.grouping.value))
+  }
+
+  togglePages = (): void => {
+    this.pagesOpen.value = !this.pagesOpen.value
   }
 
   setOpen(next: boolean): void {

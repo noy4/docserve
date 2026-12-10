@@ -1,6 +1,6 @@
 import { effect, signal } from "@preact/signals-react"
 import type { Signal } from "@preact/signals-react"
-import { persisted, persistedBool } from "../../widget/lib/persisted-signal.js"
+import { persisted } from "../../widget/lib/persisted-signal.js"
 import type { CollapseCollect, CollapseSection } from "./sections.js"
 import { applyState, mountSections } from "./view.js"
 
@@ -15,7 +15,7 @@ export class CollapseModel {
 
   constructor(page: string) {
     this.collapsed = persisted<string[]>(`docserve:collapse:${page}`, [])
-    this.enabled = persistedBool("docserve:collapse:enabled", true)
+    this.enabled = persisted("docserve:collapse:enabled", true)
   }
 
   static create(page: string): CollapseModel {
