@@ -19,6 +19,7 @@ import { createUi } from "./shell/ui.js"
  */
 export function createHost() {
   const script = injectedScript()
+  const pageKind = script?.dataset.pageKind === "gallery" ? "gallery" : "document"
   const page = resolvePage(script)
   const docs = resolveDocs(script)
 
@@ -60,6 +61,7 @@ export function createHost() {
   /** @type {DocserveContext} */
   const ctx = {
     page,
+    pageKind,
     docs,
     rpc,
     docks,
@@ -130,7 +132,7 @@ export function createHost() {
     events.emit("pages:changed", message)
 
     // only reload when this page or the gallery template changed
-    if (message.pages.includes(page) || message.templateChanged)
+    if (pageKind === "document" && (message.pages.includes(page) || message.templateChanged))
       location.reload()
   }
 }

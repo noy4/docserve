@@ -12,6 +12,7 @@ const ICON_CHECK = iconSvg(ICON_CHECK_RAW, "docserve-icon-check")
 export function copyPlugin() {
   return {
     id: "copy",
+    pages: ["document"],
     setup(ctx) {
       /** @type {ReturnType<typeof setTimeout> | null} */
       let resetTimer = null

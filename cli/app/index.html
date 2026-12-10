@@ -22,8 +22,25 @@
   }
 </style>
 </head>
+
 <body>
-<div id="app" data-docs-name="__DOCS_NAME__" data-docs-path="__DOCS_PATH__" data-docs-hue="__DOCS_HUE__"></div>
+<div
+  id="app"
+  data-docs-name="__DOCS_NAME__"
+  data-docs-path="__DOCS_PATH__"
+  data-docs-hue="__DOCS_HUE__"
+></div>
 <script type="module" src="./main.tsx"></script>
+<link vite-ignore rel="stylesheet" href="/__docserve/widget/widget.css" data-docserve-widget>
+<script
+  vite-ignore
+  type="module"
+  src="/__docserve/widget/index.js"
+  data-docserve-widget
+  data-page-kind="gallery"
+  data-docs-name="__DOCS_NAME__"
+  data-docs-path="__DOCS_PATH__"
+  data-docs-hue="__DOCS_HUE__"
+></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ import { collectSections } from "./sections.js"
 export function collapsePlugin() {
   return {
     id: "collapse",
+    pages: ["document"],
     setup(ctx) {
       // sections
       const collect = collectSections(document)

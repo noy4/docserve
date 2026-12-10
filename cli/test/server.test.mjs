@@ -164,22 +164,27 @@ describe("docserve server", () => {
     assert.match(css.headers.get("content-type") ?? "", /text\/css/)
   })
 
-  it("serves the built gallery shell, not injected", async () => {
-    const response = await fetch(`http://localhost:${port}/`)
-    assert.equal(response.status, 200)
-    const gallery = await response.text()
-    assert.ok(gallery.includes('id="app"'), "gallery is the SPA shell")
-    assert.ok(gallery.includes('data-docs-name="'), "folder identity ships with the shell")
-    assert.ok(gallery.includes("/__docserve/gallery/assets/"), "assets resolve under the internal prefix")
-    assert.ok(gallery.includes(`<title>${basename(content)}</title>`), "gallery title uses the folder name")
-    assert.ok(!gallery.includes("__DOCS_NAME__"), "folder name is substituted")
-    assert.ok(!gallery.includes("__DOCS_HUE__"), "folder hue is substituted")
+  it("serves the gallery shell with the gallery widget", async () => {
+    for (const route of ["/", "/index.html"]) {
+      const response = await fetch(`http://localhost:${port}${route}`)
+      assert.equal(response.status, 200)
+      const gallery = await response.text()
+      assert.ok(gallery.includes('id="app"'), "gallery is the SPA shell")
+      assert.ok(gallery.includes('data-docs-name="'), "folder identity ships with the shell")
+      assert.ok(gallery.includes("/__docserve/gallery/assets/"), "assets resolve under the internal prefix")
+      assert.ok(gallery.includes(`<title>${basename(content)}</title>`), "gallery title uses the folder name")
+      assert.ok(!gallery.includes("__DOCS_NAME__"), "folder name is substituted")
+      assert.ok(!gallery.includes("__DOCS_HUE__"), "folder hue is substituted")
+      assert.ok(gallery.includes('data-page-kind="gallery"'), "widget knows this is the gallery")
+      assert.ok(gallery.includes('src="/__docserve/widget/index.js"'), "gallery loads the widget")
+      assert.ok(gallery.includes('href="/__docserve/widget/widget.css"'), "gallery loads widget styles")
 
-    const script = /src="([^"]*\/__docserve\/gallery\/assets\/[^"]+)"/.exec(gallery)?.[1]
-    assert.ok(script, "shell references a built asset")
-    const asset = await fetch(`http://localhost:${port}${script}`)
-    assert.equal(asset.status, 200)
-    assert.match(asset.headers.get("content-type") ?? "", /javascript/)
+      const script = /src="([^"]*\/__docserve\/gallery\/assets\/[^"]+)"/.exec(gallery)?.[1]
+      assert.ok(script, "shell references a built asset")
+      const asset = await fetch(`http://localhost:${port}${script}`)
+      assert.equal(asset.status, 200)
+      assert.match(asset.headers.get("content-type") ?? "", /javascript/)
+    }
   })
 
   it("lists html files with resolved metadata on docserve:pages:list", async () => {

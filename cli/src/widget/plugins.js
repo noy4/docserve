@@ -17,7 +17,7 @@ export function createPlugins(getContext) {
    */
   function use(plugin) {
     const ctx = getContext()
-    if (!plugin || typeof plugin.id !== "string" || !plugin.id) throw new TypeError("use expects a plugin with an id")
+    if (plugin.pages && !plugin.pages.includes(ctx.pageKind)) return ctx
     if (cleanups.has(plugin.id)) return ctx
 
     const cleanup = plugin.setup?.(ctx)

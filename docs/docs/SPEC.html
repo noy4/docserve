@@ -828,7 +828,7 @@
   <section>
     <h2><iconify-icon icon="mdi:needle" width="24" noobserver></iconify-icon>Injection</h2>
     <p class="section-desc">
-      Every <code>text/html</code> response gets two tags before the last <code>&lt;/body&gt;</code>: a stylesheet and one module script. Iframes are skipped — the gallery SPA ships its own client.
+      Document pages get a stylesheet and module script before the last <code>&lt;/body&gt;</code>. The gallery shell loads the widget itself, with the sidebar and home plugins; iframe previews do not start the widget.
     </p>
 
     <div class="grid-2">
@@ -939,6 +939,7 @@
 
     <h3><iconify-icon icon="mdi:code-braces" noobserver></iconify-icon>Writing a plugin</h3>
 
+    <p>A plugin can restrict its supported page kinds with <code>pages</code>; omitting it enables the plugin on both the gallery and documents. <code>ctx.pageKind</code> identifies the current kind.</p>
     <pre>export const hello = {
   id: "hello",
   setup(ctx) {

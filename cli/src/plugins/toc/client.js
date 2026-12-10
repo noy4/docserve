@@ -12,6 +12,7 @@ import { TocPanel } from "./ui/TocPanel.js"
 export function tocPlugin() {
   return {
     id: "toc",
+    pages: ["document"],
     setup(ctx) {
       // state
       const html = document.documentElement

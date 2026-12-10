@@ -15,6 +15,7 @@ const ICON_SERVERS = iconSvg(ICON_SERVERS_RAW)
 export function serversPlugin() {
   return {
     id: "servers",
+    pages: ["document"],
     setup(ctx) {
       // state
       const model = ServersModel.fromContext(ctx)

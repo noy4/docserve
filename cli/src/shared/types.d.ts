@@ -188,6 +188,8 @@ interface UiContext {
 
 /** The only object a plugin receives. */
 interface DocserveContext {
+  /** Whether the host is a document or the gallery. */
+  pageKind: "document" | "gallery"
   /** Current page path from `data-page`. */
   page: string
   /** Served folder identity from `data-docs-*`; undefined when unset. */
@@ -205,5 +207,7 @@ interface DocserveContext {
 /** A plugin. `setup` runs once; its return value runs on teardown. */
 interface DocservePlugin {
   id: string
+  /** Page kinds on which this plugin can run; omitted means both. */
+  pages?: ("document" | "gallery")[]
   setup?: (ctx: DocserveContext) => void | (() => void)
 }
