@@ -43,6 +43,9 @@ export function Sidebar({ model: _model }: SidebarProps) {
       style={style}
     >
       <SidebarHeader model={model} />
+      {model.pin.error.value && (
+        <SidebarMessage role="alert">Could not load or save pinned pages.</SidebarMessage>
+      )}
       {pinnedPages.length > 0 && (
         <SidebarPinnedSection aria-label="Pinned">
           <SidebarSectionTrigger open={pinnedOpen} onClick={model.togglePinned}>
@@ -72,20 +75,20 @@ export function Sidebar({ model: _model }: SidebarProps) {
           <SidebarSectionContent aria-label="Pages" ref={preview.setRoot}>
             {status === "error"
               ? (
-                <SidebarEmpty>
+                <SidebarMessage>
                   <p>Could not load pages</p>
                   <SidebarRetry onClick={() => model.load({ force: true })}>
                     Retry
                   </SidebarRetry>
-                </SidebarEmpty>
+                </SidebarMessage>
               )
               : status === "loading" && !pages.length
-                ? <SidebarEmpty>Loading…</SidebarEmpty>
+                ? <SidebarMessage>Loading…</SidebarMessage>
                 : pages.length
                   ? view === "tree"
                     ? <TreeList model={model.tree} isActive={model.isActive} pin={model.pin} />
                     : <PageList model={model} />
-                  : <SidebarEmpty>No pages</SidebarEmpty>}
+                  : <SidebarMessage>No pages</SidebarMessage>}
           </SidebarSectionContent>
         )}
       </SidebarSection>
@@ -145,8 +148,8 @@ function SidebarResize(props: ComponentProps<"div">) {
   )
 }
 
-function SidebarEmpty(props: ComponentProps<"div">) {
-  return <div className="docserve-sidebar__empty" {...props} />
+function SidebarMessage(props: ComponentProps<"div">) {
+  return <div className="docserve-sidebar__message" {...props} />
 }
 
 function SidebarRetry(props: ComponentProps<"button">) {

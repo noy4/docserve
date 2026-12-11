@@ -141,6 +141,22 @@ describe("docserve server", () => {
     for (const dir of [content, home, otherDir]) rmSync(dir, { recursive: true, force: true })
   })
 
+  it("persists pins in folder settings and preserves other settings", async () => {
+    assert.deepEqual(await rpc(port, "docserve:pins:list"), [])
+    assert.deepEqual(await rpc(port, "docserve:pins:set", ["/page.html", true]), ["/page.html"])
+    assert.deepEqual(await rpc(port, "docserve:pins:set", ["/page.html", true]), ["/page.html"])
+
+    const [folder] = readdirSync(join(home, "folders"))
+    const file = join(home, "folders", folder, "settings.json")
+    const settings = JSON.parse(readFileSync(file, "utf8"))
+    writeFileSync(file, JSON.stringify({ ...settings, other: "preserved" }))
+
+    assert.deepEqual(await rpc(port, "docserve:pins:list"), ["/page.html"])
+    assert.deepEqual(await rpc(port, "docserve:pins:set", ["/page.html", false]), [])
+    assert.equal(JSON.parse(readFileSync(file, "utf8")).other, "preserved")
+    await assert.rejects(rpc(port, "docserve:pins:set", ["invalid", true]), /Invalid pin/)
+  })
+
   it("injects the widget tags once with a data-page", async () => {
     writeFileSync(join(content, "page.html"), "<html><body></body></html>")
     const page = await (await fetch(`http://localhost:${port}/page.html`)).text()

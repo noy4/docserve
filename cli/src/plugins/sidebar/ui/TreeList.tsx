@@ -17,7 +17,7 @@ export function TreeList({ model, isActive, pin }: TreeListProps) {
   const collapsed = new Set(model.collapsed.value)
 
   if (!nodes.length)
-    return <p className="docserve-sidebar__empty">No pages</p>
+    return <p className="docserve-sidebar__message">No pages</p>
 
   return (
     <div className="docserve-sidebar__tree" role="tree" aria-label="Pages">

@@ -52,6 +52,7 @@ export class SidebarModel {
   subscribe(): () => void {
     const disposers = [
       this.preview.subscribe(),
+      this.pin.subscribe(),
       this.#syncPanel(),
       this.#syncScroll(),
     ]

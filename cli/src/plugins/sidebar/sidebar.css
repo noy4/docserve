@@ -319,7 +319,7 @@
   height: 14px;
 }
 
-.docserve-sidebar__empty {
+.docserve-sidebar__message {
   padding: 16px 10px;
   color: var(--docserve-panel-muted);
   font-size: 13px;
