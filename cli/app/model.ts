@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals-react"
 import { connectLive } from "../src/widget/api/live.js"
 import { callServer } from "../src/widget/api/rpc-client.js"
+import { PinModel } from "../src/plugins/sidebar/pin-model.js"
 
 export type GalleryStatus = "loading" | "ready" | "error"
 
@@ -8,42 +9,52 @@ const SERVERS_REFRESH_MS = 5000
 
 export class GalleryModel {
   readonly pages = signal<DocPage[]>([])
+  readonly pin = new PinModel(this.pages)
   readonly status = signal<GalleryStatus>("loading")
   readonly servers = signal<DocServer[]>([])
   readonly docs = readDocsInfo()
   readonly serversOpen = signal(false)
 
   #inflight = new Map<string, AbortController>()
-  #live: { close: () => void } | null = null
   #serversTimer: ReturnType<typeof setInterval> | null = null
-  #onVisibility: (() => void) | null = null
 
   subscribe(): () => void {
-    this.#live = connectLive({
+    const disposers = [
+      this.pin.subscribe(),
+      this.#syncLive(),
+      this.#refreshServersWhenVisible(),
+      this.#loadInitialData(),
+    ]
+    return () => {
+      disposers.reverse().forEach(fn => fn())
+    }
+  }
+
+  #syncLive(): () => void {
+    const live = connectLive({
       onOpen: () => {
         this.load({ force: true })
         this.loadServers({ force: true })
       },
       onMessage: (message) => this.#onMessage(message),
     })
+    return () => live.close()
+  }
 
-    this.#onVisibility = () => {
+  #refreshServersWhenVisible(): () => void {
+    const onVisibility = () => {
       if (!document.hidden && this.serversOpen.value) this.loadServers({ force: true })
     }
-    document.addEventListener("visibilitychange", this.#onVisibility)
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => document.removeEventListener("visibilitychange", onVisibility)
+  }
 
+  #loadInitialData(): () => void {
     this.load()
     this.loadServers()
-
     return () => {
-      this.#live?.close()
-      this.#live = null
       for (const [, controller] of this.#inflight) controller.abort()
       this.#inflight.clear()
-      if (this.#onVisibility) {
-        document.removeEventListener("visibilitychange", this.#onVisibility)
-        this.#onVisibility = null
-      }
       this.#stopServersPoll()
     }
   }

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react"
 import { displayDate, writeClipboard } from "../../src/widget/lib/dom.js"
 import type { PreviewModel } from "#shared/client/preview-model.js"
 import type { GalleryModel } from "../model.js"
+import { ICON_PIN } from "../../src/plugins/sidebar/icons.js"
 
 const COPY_ICON = (
   <svg className="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -22,36 +23,61 @@ export interface PageGridProps {
 }
 
 export function PageGrid({ model, previews }: PageGridProps) {
+  const pinned = model.pin.pages.value
   return (
-    <div className="page-grid">
-      {model.pages.value.map((page) => (
-        <PageCard key={page.url} page={page} previews={previews} />
-      ))}
-    </div>
+    <>
+      {model.pin.error.value && <p role="alert">Could not load or save pinned pages.</p>}
+      {pinned.length > 0 && (
+        <section className="pinned-pages">
+          <h2>Pinned</h2>
+          <div className="page-grid">
+            {pinned.map((page) => <PageCard key={page.url} page={page} previews={previews} model={model} />)}
+          </div>
+        </section>
+      )}
+      <div className="page-grid">
+        {model.pages.value.map((page) => (
+          <PageCard key={page.url} page={page} previews={previews} model={model} />
+        ))}
+      </div>
+    </>
   )
 }
 
-function PageCard({ page, previews }: { page: DocPage; previews: PreviewModel }) {
+function PageCard({ page, previews, model }: { page: DocPage; previews: PreviewModel; model: GalleryModel }) {
   const label = page.title || decodeURIComponent(page.url)
   const date = displayDate(page.created)
   const setThumb = useCallback((element: HTMLDivElement | null) => previews.watch(element), [previews])
+  const pinned = model.pin.urls.value.has(page.url)
+  const pinLabel = pinned ? "Unpin page" : "Pin page"
 
   return (
-    <a className="page-card" href={page.url} target="_blank" rel="noopener">
-      <div className="page-card__preview">
-        <div ref={setThumb} className="page-card__thumb">
-          <iframe tabIndex={-1} title={label} data-src={page.url} />
+    <div className="page-card-wrap">
+      <a className="page-card" href={page.url} target="_blank" rel="noopener">
+        <div className="page-card__preview">
+          <div ref={setThumb} className="page-card__thumb">
+            <iframe tabIndex={-1} title={label} data-src={page.url} />
+          </div>
         </div>
-        <CopyPath path={page.filePath} />
-      </div>
-      <div className="page-card__meta">
-        <div className="page-card__title">
-          <Favicon src={page.favicon} />
-          <span>{label}</span>
+        <div className="page-card__meta">
+          <div className="page-card__title">
+            <Favicon src={page.favicon} />
+            <span>{label}</span>
+          </div>
+          <div className="page-card__date">{date}</div>
         </div>
-        <div className="page-card__date">{date}</div>
-      </div>
-    </a>
+      </a>
+      <CopyPath path={page.filePath} />
+      <button
+        type="button"
+        className="gallery-pin"
+        aria-label={pinLabel}
+        title={pinLabel}
+        aria-pressed={pinned}
+        onClick={() => model.pin.toggle(page.url)}
+        dangerouslySetInnerHTML={{ __html: ICON_PIN }}
+      />
+    </div>
   )
 }
 
