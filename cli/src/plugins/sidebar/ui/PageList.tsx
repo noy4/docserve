@@ -6,10 +6,10 @@ import type { SidebarModel, SidebarView } from "../model.js"
 
 export interface PageListProps {
   model: SidebarModel
-  previews?: PreviewModel
 }
 
-export function PageList({ model, previews }: PageListProps) {
+export function PageList({ model }: PageListProps) {
+  const preview = model.preview
   const pages = model.pages.value
   const view = model.view.value
   const grouping = model.grouping.value
@@ -24,7 +24,7 @@ export function PageList({ model, previews }: PageListProps) {
         view={view}
         target={target}
         currentPage={currentPage}
-        previews={previews}
+        preview={preview}
       />
     ))
 
@@ -48,7 +48,7 @@ export function PageList({ model, previews }: PageListProps) {
               view={view}
               target={target}
               currentPage={currentPage}
-              previews={previews}
+              preview={preview}
             />
           ))}
         </div>
@@ -62,14 +62,14 @@ interface PageItemProps {
   view: SidebarView
   target: string
   currentPage: string
-  previews?: PreviewModel
+  preview?: PreviewModel
 }
 
-function PageItem({ page, view, target, currentPage, previews }: PageItemProps) {
+function PageItem({ page, view, target, currentPage, preview }: PageItemProps) {
   const active = isActive(page, target, currentPage)
 
   return view === "gallery"
-    ? <GalleryCard page={page} active={active} previews={previews} />
+    ? <GalleryCard page={page} active={active} preview={preview} />
     : <ListRow page={page} active={active} />
 }
 
@@ -104,9 +104,9 @@ function ListRow({ page, active }: { page: DocPage; active: boolean }) {
   )
 }
 
-function GalleryCard({ page, active, previews }: { page: DocPage; active: boolean; previews?: PreviewModel }) {
+function GalleryCard({ page, active, preview }: { page: DocPage; active: boolean; preview?: PreviewModel }) {
   const label = pageLabel(page)
-  const setThumb = useCallback((element: HTMLDivElement | null) => previews?.watch(element), [previews])
+  const setThumb = useCallback((element: HTMLDivElement | null) => preview?.watch(element), [preview])
 
   return (
     <a

@@ -14,7 +14,7 @@ export interface SidebarProps {
 export function Sidebar({ model: _model }: SidebarProps) {
   const model = useModel(() => _model)
   const docs = model.docs
-  const previews = model.previews
+  const preview = model.preview
   const pages = model.pages.value
   const status = model.status.value
   const view = model.view.value
@@ -56,7 +56,7 @@ export function Sidebar({ model: _model }: SidebarProps) {
       <SidebarSection aria-label="Pages">
         <SidebarSectionTrigger open={pagesOpen} onClick={model.togglePages}>Pages</SidebarSectionTrigger>
         {pagesOpen && (
-          <SidebarSectionContent aria-label="Pages" ref={previews.setRoot}>
+          <SidebarSectionContent aria-label="Pages" ref={preview.setRoot}>
             {status === "error"
               ? (
                 <SidebarEmpty>
@@ -71,7 +71,7 @@ export function Sidebar({ model: _model }: SidebarProps) {
                 : pages.length
                   ? view === "tree"
                     ? <TreeList model={model.tree} currentPage={model.currentPage} />
-                    : <PageList model={model} previews={previews} />
+                    : <PageList model={model} />
                   : <SidebarEmpty>No pages</SidebarEmpty>}
           </SidebarSectionContent>
         )}

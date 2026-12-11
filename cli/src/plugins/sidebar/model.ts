@@ -23,7 +23,7 @@ export class SidebarModel {
   readonly grouping = persisted<SidebarGrouping>("docserve:sidebar:grouping", "month")
   readonly tree = new TreeModel(this.pages)
   readonly resizer = new ResizeModel()
-  readonly previews = new PreviewModel()
+  readonly preview = new PreviewModel()
   readonly open = persisted("docserve:sidebar:open", false)
   readonly pagesOpen = persisted("docserve:sidebar:pages-open", true)
 
@@ -46,7 +46,7 @@ export class SidebarModel {
 
   subscribe(): () => void {
     const disposers = [
-      this.previews.subscribe(),
+      this.preview.subscribe(),
       this.#syncScroll(),
     ]
 
@@ -58,7 +58,7 @@ export class SidebarModel {
   #syncScroll(): () => void {
     return effect(() => {
       const [root, open, pagesOpen] = [
-        this.previews.element,
+        this.preview.element,
         this.open.value,
         this.pagesOpen.value,
         this.pages.value,
