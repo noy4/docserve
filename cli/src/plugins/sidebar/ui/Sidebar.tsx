@@ -1,6 +1,8 @@
 import type { ComponentProps, CSSProperties } from "react"
-import { PageList } from "./PageList.js"
-import { SidebarHeader } from "./SidebarHeader.js"
+import { cn } from "cn"
+import { ListRow, PageList, SidebarPage } from "./PageList.js"
+import { PinButton } from "./PinButton.js"
+import { SidebarHeader, SidebarPagesControls } from "./SidebarHeader.js"
 import { TreeList } from "./TreeList.js"
 import { useModel } from "#shared/client/use-model.js"
 import type { SidebarModel } from "../model.js"
@@ -15,6 +17,8 @@ export function Sidebar({ model: _model }: SidebarProps) {
   const docs = model.docs
   const preview = model.preview
   const pages = model.pages.value
+  const pinnedPages = model.pin.pages.value
+  const pinnedOpen = model.pinnedOpen.value
   const status = model.status.value
   const view = model.view.value
   const grouping = model.grouping.value
@@ -39,13 +43,31 @@ export function Sidebar({ model: _model }: SidebarProps) {
       style={style}
     >
       <SidebarHeader model={model} />
+      {pinnedPages.length > 0 && (
+        <SidebarPinnedSection aria-label="Pinned">
+          <SidebarSectionTrigger open={pinnedOpen} onClick={model.togglePinned}>
+            Pinned
+          </SidebarSectionTrigger>
+          {pinnedOpen && (
+            <SidebarPinnedSectionContent aria-label="Pinned">
+              {pinnedPages.map(page => (
+                <SidebarPage key={page.url}>
+                  <ListRow page={page} active={model.isActive(page)} />
+                  <PinButton model={model.pin} page={page} />
+                </SidebarPage>
+              ))}
+            </SidebarPinnedSectionContent>
+          )}
+        </SidebarPinnedSection>
+      )}
+
       <SidebarSection aria-label="Pages">
-        <SidebarSectionTrigger
-          open={pagesOpen}
-          onClick={model.togglePages}
-        >
-          Pages
-        </SidebarSectionTrigger>
+        <SidebarSectionHead>
+          <SidebarSectionTrigger open={pagesOpen} onClick={model.togglePages}>
+            Pages
+          </SidebarSectionTrigger>
+          {pagesOpen && <SidebarPagesControls model={model} />}
+        </SidebarSectionHead>
         {pagesOpen && (
           <SidebarSectionContent aria-label="Pages" ref={preview.setRoot}>
             {status === "error"
@@ -61,7 +83,7 @@ export function Sidebar({ model: _model }: SidebarProps) {
                 ? <SidebarEmpty>Loading…</SidebarEmpty>
                 : pages.length
                   ? view === "tree"
-                    ? <TreeList model={model.tree} currentPage={model.currentPage} />
+                    ? <TreeList model={model.tree} isActive={model.isActive} pin={model.pin} />
                     : <PageList model={model} />
                   : <SidebarEmpty>No pages</SidebarEmpty>}
           </SidebarSectionContent>
@@ -82,8 +104,16 @@ function SidebarRoot(props: ComponentProps<"aside">) {
   return <aside className="docserve-panel docserve-sidebar" data-side="left" {...props} />
 }
 
-function SidebarSection(props: ComponentProps<"section">) {
-  return <section className="docserve-sidebar__section" {...props} />
+function SidebarSection({ className, ...props }: ComponentProps<"section">) {
+  return <section className={cn("docserve-sidebar__section", className)} {...props} />
+}
+
+function SidebarPinnedSection(props: ComponentProps<typeof SidebarSection>) {
+  return <SidebarSection className="docserve-sidebar__section--pinned" {...props} />
+}
+
+function SidebarSectionHead(props: ComponentProps<"div">) {
+  return <div className="docserve-sidebar__section-head" {...props} />
 }
 
 function SidebarSectionTrigger({ open, children, ...props }: ComponentProps<"button"> & { open: boolean }) {
@@ -95,8 +125,12 @@ function SidebarSectionTrigger({ open, children, ...props }: ComponentProps<"but
   )
 }
 
-function SidebarSectionContent(props: ComponentProps<"nav">) {
-  return <nav className="docserve-sidebar__list" {...props} />
+function SidebarSectionContent({ className, ...props }: ComponentProps<"nav">) {
+  return <nav className={cn("docserve-sidebar__list", className)} {...props} />
+}
+
+function SidebarPinnedSectionContent(props: ComponentProps<typeof SidebarSectionContent>) {
+  return <SidebarSectionContent className="docserve-sidebar__pinned-list" {...props} />
 }
 
 function SidebarResize(props: ComponentProps<"div">) {

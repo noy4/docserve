@@ -1,20 +1,20 @@
 import { useCallback, useState } from "react"
-import { decoded, displayDate, pageUrl } from "../../../widget/lib/dom.js"
+import type { ComponentProps } from "react"
+import { cn } from "cn"
+import { decoded, displayDate } from "../../../widget/lib/dom.js"
 import { groupByFolder, groupByMonth } from "../grouping.js"
 import type { PreviewModel } from "#shared/client/preview-model.js"
 import type { SidebarModel, SidebarView } from "../model.js"
+import { PinButton } from "./PinButton.js"
 
 export interface PageListProps {
   model: SidebarModel
 }
 
 export function PageList({ model }: PageListProps) {
-  const preview = model.preview
   const pages = model.pages.value
   const view = model.view.value
   const grouping = model.grouping.value
-  const currentPage = model.currentPage
-  const target = pageUrl(currentPage)
 
   if (grouping === "none")
     return pages.map((page) => (
@@ -22,9 +22,7 @@ export function PageList({ model }: PageListProps) {
         key={itemKey(page, view)}
         page={page}
         view={view}
-        target={target}
-        currentPage={currentPage}
-        preview={preview}
+        model={model}
       />
     ))
 
@@ -46,9 +44,7 @@ export function PageList({ model }: PageListProps) {
               key={itemKey(page, view)}
               page={page}
               view={view}
-              target={target}
-              currentPage={currentPage}
-              preview={preview}
+              model={model}
             />
           ))}
         </div>
@@ -58,19 +54,26 @@ export function PageList({ model }: PageListProps) {
 }
 
 interface PageItemProps {
+  model: SidebarModel
   page: DocPage
   view: SidebarView
-  target: string
-  currentPage: string
-  preview?: PreviewModel
 }
 
-function PageItem({ page, view, target, currentPage, preview }: PageItemProps) {
-  const active = isActive(page, target, currentPage)
+function PageItem({ model, page, view }: PageItemProps) {
+  const active = model.isActive(page)
 
-  return view === "gallery"
-    ? <GalleryCard page={page} active={active} preview={preview} />
-    : <ListRow page={page} active={active} />
+  return (
+    <SidebarPage className={view === "gallery" ? "docserve-sidebar__page-wrap--card" : undefined}>
+      {view === "gallery"
+        ? <GalleryCard page={page} active={active} preview={model.preview} />
+        : <ListRow page={page} active={active} />}
+      <PinButton model={model.pin} page={page} />
+    </SidebarPage>
+  )
+}
+
+export function SidebarPage({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("docserve-sidebar__page-wrap", className)} {...props} />
 }
 
 function itemKey(page: DocPage, view: SidebarView): string {
@@ -86,7 +89,7 @@ function pageKey(page: DocPage): string {
   return `${page.url}:${page.modified ?? page.created}`
 }
 
-function ListRow({ page, active }: { page: DocPage; active: boolean }) {
+export function ListRow({ page, active }: { page: DocPage; active: boolean }) {
   const date = displayDate(page.created)
 
   return (
@@ -142,10 +145,6 @@ export function Favicon({ src }: { src?: string }) {
       onError={() => setFailed(true)}
     />
   )
-}
-
-function isActive(page: DocPage, target: string, currentPage: string): boolean {
-  return page.url === target || decoded(page.url) === `/${currentPage}`
 }
 
 function pageLabel(page: DocPage): string {

@@ -16,8 +16,6 @@ export interface SidebarHeaderProps {
 export function SidebarHeader({ model }: SidebarHeaderProps) {
   const docs = model.docs
   const name = docs?.name || "Pages"
-  const view = model.view.value
-  const grouping = model.grouping.value
   const pages = model.pages.value
   const files = model.status.value === "ready" ? pages.length : null
 
@@ -43,45 +41,52 @@ export function SidebarHeader({ model }: SidebarHeaderProps) {
           {files == null ? "" : `${files} ${files === 1 ? "file" : "files"}`}
         </span>
       </div>
-      <div className="docserve-sidebar__options">
-        {view !== "tree" && (
-          <RadioMenu
-            label="Grouping"
-            value={grouping}
-            options={GROUPING_OPTIONS}
-            onChange={(next) => model.setGrouping(next)}
-          />
-        )}
-        <div className="docserve-sidebar__views" role="group" aria-label="View">
-          <button
-            type="button"
-            className="docserve-sidebar__view"
-            aria-label="List view"
-            title="List view"
-            aria-pressed={view === "list"}
-            onClick={() => model.setView("list")}
-            dangerouslySetInnerHTML={{ __html: ICON_LIST }}
-          />
-          <button
-            type="button"
-            className="docserve-sidebar__view"
-            aria-label="Gallery view"
-            title="Gallery view"
-            aria-pressed={view === "gallery"}
-            onClick={() => model.setView("gallery")}
-            dangerouslySetInnerHTML={{ __html: ICON_GRID }}
-          />
-          <button
-            type="button"
-            className="docserve-sidebar__view"
-            aria-label="Tree view"
-            title="Tree view"
-            aria-pressed={view === "tree"}
-            onClick={() => model.setView("tree")}
-            dangerouslySetInnerHTML={{ __html: ICON_TREE }}
-          />
-        </div>
-      </div>
     </header>
+  )
+}
+
+export function SidebarPagesControls({ model }: SidebarHeaderProps) {
+  const view = model.view.value
+  const grouping = model.grouping.value
+  return (
+    <div className="docserve-sidebar__options">
+      {view !== "tree" && (
+        <RadioMenu
+          label="Grouping"
+          value={grouping}
+          options={GROUPING_OPTIONS}
+          onChange={(next) => model.setGrouping(next)}
+        />
+      )}
+      <div className="docserve-sidebar__views" role="group" aria-label="View">
+        <button
+          type="button"
+          className="docserve-sidebar__view"
+          aria-label="List view"
+          title="List view"
+          aria-pressed={view === "list"}
+          onClick={() => model.setView("list")}
+          dangerouslySetInnerHTML={{ __html: ICON_LIST }}
+        />
+        <button
+          type="button"
+          className="docserve-sidebar__view"
+          aria-label="Gallery view"
+          title="Gallery view"
+          aria-pressed={view === "gallery"}
+          onClick={() => model.setView("gallery")}
+          dangerouslySetInnerHTML={{ __html: ICON_GRID }}
+        />
+        <button
+          type="button"
+          className="docserve-sidebar__view"
+          aria-label="Tree view"
+          title="Tree view"
+          aria-pressed={view === "tree"}
+          onClick={() => model.setView("tree")}
+          dangerouslySetInnerHTML={{ __html: ICON_TREE }}
+        />
+      </div>
+    </div>
   )
 }

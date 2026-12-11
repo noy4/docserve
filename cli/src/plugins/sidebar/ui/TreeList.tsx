@@ -1,19 +1,20 @@
-import { decoded, pageUrl } from "../../../widget/lib/dom.js"
 import type { CSSProperties } from "react"
 import { ICON_CHEVRON, ICON_FILE } from "../icons.js"
 import type { TreeModel } from "../tree-model.js"
 import type { TreeNode } from "../tree.js"
-import { Favicon } from "./PageList.js"
+import { Favicon, SidebarPage } from "./PageList.js"
+import { PinButton } from "./PinButton.js"
+import type { PinModel } from "../pin-model.js"
 
 export interface TreeListProps {
   model: TreeModel
-  currentPage: string
+  isActive: (page: DocPage) => boolean
+  pin: PinModel
 }
 
-export function TreeList({ model, currentPage }: TreeListProps) {
+export function TreeList({ model, isActive, pin }: TreeListProps) {
   const nodes = model.nodes.value
   const collapsed = new Set(model.collapsed.value)
-  const target = pageUrl(currentPage)
 
   if (!nodes.length)
     return <p className="docserve-sidebar__empty">No pages</p>
@@ -27,8 +28,8 @@ export function TreeList({ model, currentPage }: TreeListProps) {
           depth={0}
           collapsed={collapsed}
           model={model}
-          target={target}
-          currentPage={currentPage}
+          isActive={isActive}
+          pin={pin}
         />
       ))}
     </div>
@@ -40,11 +41,11 @@ interface TreeRowProps {
   depth: number
   collapsed: Set<string>
   model: TreeModel
-  target: string
-  currentPage: string
+  isActive: (page: DocPage) => boolean
+  pin: PinModel
 }
 
-function TreeRow({ node, depth, collapsed, model, target, currentPage }: TreeRowProps) {
+function TreeRow({ node, depth, collapsed, model, isActive, pin }: TreeRowProps) {
   // One 16px slot per row: a chevron for folders, an icon for pages. Both
   // start at the same offset, so every label lines up column for column.
   const style = { paddingLeft: `${8 + depth * 14}px` }
@@ -83,8 +84,8 @@ function TreeRow({ node, depth, collapsed, model, target, currentPage }: TreeRow
                 depth={depth + 1}
                 collapsed={collapsed}
                 model={model}
-                target={target}
-                currentPage={currentPage}
+                isActive={isActive}
+                pin={pin}
               />
             ))}
           </div>
@@ -96,33 +97,32 @@ function TreeRow({ node, depth, collapsed, model, target, currentPage }: TreeRow
   const page = node.data
   if (!page) return null
 
-  const active = isActive(page, target, currentPage)
+  const active = isActive(page)
 
   return (
-    <a
-      className="docserve-sidebar__tree-row docserve-sidebar__tree-row--page"
-      role="treeitem"
-      aria-level={depth + 1}
-      aria-current={active ? "page" : undefined}
-      href={page.url}
-      title={page.title}
-      style={style}
-    >
-      {page.favicon ? (
-        <span className="docserve-sidebar__tree-slot docserve-sidebar__tree-icon">
-          <Favicon src={page.favicon} />
-        </span>
-      ) : (
-        <span
-          className="docserve-sidebar__tree-slot docserve-sidebar__tree-icon"
-          dangerouslySetInnerHTML={{ __html: ICON_FILE }}
-        />
-      )}
-      <span className="docserve-sidebar__tree-label">{node.name}</span>
-    </a>
+    <SidebarPage>
+      <a
+        className="docserve-sidebar__tree-row docserve-sidebar__tree-row--page"
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-current={active ? "page" : undefined}
+        href={page.url}
+        title={page.title}
+        style={style}
+      >
+        {page.favicon ? (
+          <span className="docserve-sidebar__tree-slot docserve-sidebar__tree-icon">
+            <Favicon src={page.favicon} />
+          </span>
+        ) : (
+          <span
+            className="docserve-sidebar__tree-slot docserve-sidebar__tree-icon"
+            dangerouslySetInnerHTML={{ __html: ICON_FILE }}
+          />
+        )}
+        <span className="docserve-sidebar__tree-label">{node.name}</span>
+      </a>
+      <PinButton model={pin} page={page} />
+    </SidebarPage>
   )
-}
-
-function isActive(page: DocPage, target: string, currentPage: string): boolean {
-  return page.url === target || decoded(page.url) === `/${currentPage}`
 }

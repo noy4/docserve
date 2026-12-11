@@ -1,7 +1,9 @@
 import { computed, effect, signal } from "@preact/signals-react"
 import { PreviewModel } from "#shared/client/preview-model.js"
 import { persisted } from "../../widget/lib/persisted-signal.js"
+import { decoded, pageUrl } from "../../widget/lib/dom.js"
 import { ResizeModel } from "./resize-model.js"
+import { PinModel } from "./pin-model.js"
 import { TreeModel } from "./tree-model.js"
 
 export type SidebarView = "list" | "gallery" | "tree"
@@ -22,11 +24,13 @@ export class SidebarModel {
   readonly view = persisted<SidebarView>("docserve:sidebar:view", "list")
   readonly grouping = persisted<SidebarGrouping>("docserve:sidebar:grouping", "month")
   readonly tree = new TreeModel(this.pages)
+  readonly pin = new PinModel(this.pages)
   readonly resizer = new ResizeModel()
   readonly width = computed(() => `min(${this.resizer.width.value}px, 86vw)`)
   readonly preview = new PreviewModel()
   readonly open = persisted("docserve:sidebar:open", false)
   readonly pagesOpen = persisted("docserve:sidebar:pages-open", true)
+  readonly pinnedOpen = signal(true)
 
   #rpc: RpcContext
   #request = 0
@@ -48,8 +52,8 @@ export class SidebarModel {
   subscribe(): () => void {
     const disposers = [
       this.preview.subscribe(),
-      this.#syncScroll(),
       this.#syncPanel(),
+      this.#syncScroll(),
     ]
 
     return () => {
@@ -87,25 +91,14 @@ export class SidebarModel {
     })
   }
 
-  setView(next: SidebarView): void {
-    this.view.value = next
-  }
-
-  toggleView(): void {
-    this.setView(nextView(this.view.value))
-  }
-
-  setGrouping(next: SidebarGrouping): void {
-    this.grouping.value = next
-  }
-
-  toggleGrouping(): void {
-    this.setGrouping(nextGrouping(this.grouping.value))
-  }
-
-  togglePages = (): void => {
-    this.pagesOpen.value = !this.pagesOpen.value
-  }
+  setView(next: SidebarView): void { this.view.value = next }
+  toggleView(): void { this.setView(nextView(this.view.value)) }
+  setGrouping(next: SidebarGrouping): void { this.grouping.value = next }
+  toggleGrouping(): void { this.setGrouping(nextGrouping(this.grouping.value)) }
+  togglePages = (): void => { this.pagesOpen.value = !this.pagesOpen.value }
+  togglePinned = (): void => { this.pinnedOpen.value = !this.pinnedOpen.value }
+  isActive = (page: DocPage): boolean =>
+    page.url === pageUrl(this.currentPage) || decoded(page.url) === `/${this.currentPage}`
 
   setOpen(next: boolean): void {
     this.open.value = next
