@@ -1,4 +1,5 @@
-import { signal } from "@preact/signals-react"
+import { effect, signal } from "@preact/signals-react"
+import { PreviewModel } from "#shared/client/preview-model.js"
 import { persisted } from "../../widget/lib/persisted-signal.js"
 import { ResizeModel } from "./resize-model.js"
 import { TreeModel } from "./tree-model.js"
@@ -22,6 +23,7 @@ export class SidebarModel {
   readonly grouping = persisted<SidebarGrouping>("docserve:sidebar:grouping", "month")
   readonly tree = new TreeModel(this.pages)
   readonly resizer = new ResizeModel()
+  readonly previews = new PreviewModel()
   readonly open = persisted("docserve:sidebar:open", false)
   readonly pagesOpen = persisted("docserve:sidebar:pages-open", true)
 
@@ -39,6 +41,33 @@ export class SidebarModel {
       rpc: ctx.rpc,
       docs: ctx.docs,
       currentPage: ctx.page,
+    })
+  }
+
+  subscribe(): () => void {
+    const disposers = [
+      this.previews.subscribe(),
+      this.#syncScroll(),
+    ]
+
+    return () => {
+      disposers.reverse().forEach(fn => fn())
+    }
+  }
+
+  #syncScroll(): () => void {
+    return effect(() => {
+      const [root, open, pagesOpen] = [
+        this.previews.element,
+        this.open.value,
+        this.pagesOpen.value,
+        this.pages.value,
+        this.view.value,
+        this.grouping.value,
+      ] as const
+      if (!root || !open || !pagesOpen) return
+
+      root.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" })
     })
   }
 

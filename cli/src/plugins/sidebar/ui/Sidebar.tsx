@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect } from "react"
+import { useLayoutEffect } from "react"
 import type { ComponentProps, CSSProperties } from "react"
 import { PageList } from "./PageList.js"
-import { PreviewModel } from "#shared/client/preview-model.js"
 import { SidebarHeader } from "./SidebarHeader.js"
 import { TreeList } from "./TreeList.js"
 import { useModel } from "#shared/client/use-model.js"
@@ -12,9 +11,10 @@ export interface SidebarProps {
   model: SidebarModel
 }
 
-export function Sidebar({ model }: SidebarProps) {
+export function Sidebar({ model: _model }: SidebarProps) {
+  const model = useModel(() => _model)
   const docs = model.docs
-  const previews = useModel(() => new PreviewModel())
+  const previews = model.previews
   const pages = model.pages.value
   const status = model.status.value
   const view = model.view.value
@@ -42,10 +42,6 @@ export function Sidebar({ model }: SidebarProps) {
     }
   }, [open, width])
 
-  useEffect(() => {
-    if (!open || !pagesOpen) return
-    previews.element?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" })
-  }, [open, pagesOpen, pages, view, grouping])
 
   return (
     <SidebarRoot
