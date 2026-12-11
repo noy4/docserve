@@ -1,4 +1,5 @@
 import { signal } from "@preact/signals-react"
+import { PreviewModel } from "#shared/client/preview-model.js"
 import { connectLive } from "../src/widget/api/live.js"
 import { callServer } from "../src/widget/api/rpc-client.js"
 import { PinModel } from "../src/plugins/sidebar/pin-model.js"
@@ -10,6 +11,7 @@ const SERVERS_REFRESH_MS = 5000
 export class GalleryModel {
   readonly pages = signal<DocPage[]>([])
   readonly pin = new PinModel(this.pages)
+  readonly preview = new PreviewModel({ max: 3, rootMargin: "400px", scope: "viewport" })
   readonly status = signal<GalleryStatus>("loading")
   readonly servers = signal<DocServer[]>([])
   readonly docs = readDocsInfo()
@@ -21,6 +23,7 @@ export class GalleryModel {
   subscribe(): () => void {
     const disposers = [
       this.pin.subscribe(),
+      this.preview.subscribe(),
       this.#syncLive(),
       this.#refreshServersWhenVisible(),
       this.#loadInitialData(),

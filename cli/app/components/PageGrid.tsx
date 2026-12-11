@@ -1,6 +1,5 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import { displayDate, writeClipboard } from "../../src/widget/lib/dom.js"
-import type { PreviewModel } from "#shared/client/preview-model.js"
 import type { GalleryModel } from "../model.js"
 import { ICON_PIN } from "../../src/plugins/sidebar/icons.js"
 
@@ -19,10 +18,9 @@ const CHECK_ICON = (
 
 export interface PageGridProps {
   model: GalleryModel
-  previews: PreviewModel
 }
 
-export function PageGrid({ model, previews }: PageGridProps) {
+export function PageGrid({ model }: PageGridProps) {
   const pinned = model.pin.pages.value
   return (
     <>
@@ -31,23 +29,22 @@ export function PageGrid({ model, previews }: PageGridProps) {
         <section className="pinned-pages">
           <h2>Pinned</h2>
           <div className="page-grid">
-            {pinned.map((page) => <PageCard key={page.url} page={page} previews={previews} model={model} />)}
+          {pinned.map((page) => <PageCard key={page.url} page={page} model={model} />)}
           </div>
         </section>
       )}
       <div className="page-grid">
         {model.pages.value.map((page) => (
-          <PageCard key={page.url} page={page} previews={previews} model={model} />
+        <PageCard key={page.url} page={page} model={model} />
         ))}
       </div>
     </>
   )
 }
 
-function PageCard({ page, previews, model }: { page: DocPage; previews: PreviewModel; model: GalleryModel }) {
+function PageCard({ page, model }: { page: DocPage; model: GalleryModel }) {
   const label = page.title || decodeURIComponent(page.url)
   const date = displayDate(page.created)
-  const setThumb = useCallback((element: HTMLDivElement | null) => previews.watch(element), [previews])
   const pinned = model.pin.urls.value.has(page.url)
   const pinLabel = pinned ? "Unpin page" : "Pin page"
 
@@ -55,7 +52,7 @@ function PageCard({ page, previews, model }: { page: DocPage; previews: PreviewM
     <div className="page-card-wrap">
       <a className="page-card" href={page.url} target="_blank" rel="noopener">
         <div className="page-card__preview">
-          <div ref={setThumb} className="page-card__thumb">
+        <div ref={model.preview.watch} className="page-card__thumb">
             <iframe tabIndex={-1} title={label} data-src={page.url} />
           </div>
         </div>

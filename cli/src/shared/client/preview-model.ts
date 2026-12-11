@@ -85,7 +85,7 @@ export class PreviewModel {
     }
   }
 
-  watch(thumb: HTMLElement | null): void | (() => void) {
+  watch = (thumb: HTMLElement | null): void | (() => void) => {
     if (!thumb) return
 
     this.#thumbs.add(thumb)

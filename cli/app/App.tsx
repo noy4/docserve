@@ -3,12 +3,10 @@ import { EmptyState } from "./components/EmptyState.js"
 import { GalleryHeader } from "./components/GalleryHeader.js"
 import { PageGrid } from "./components/PageGrid.js"
 import { GalleryModel } from "./model.js"
-import { PreviewModel } from "#shared/client/preview-model.js"
 import { useModel } from "#shared/client/use-model.js"
 
 export function App() {
   const model = useModel(() => new GalleryModel())
-  const previews = useModel(() => new PreviewModel({ max: 3, rootMargin: "400px", scope: "viewport" }))
 
   const pages = model.pages.value
   const status = model.status.value
@@ -28,7 +26,7 @@ export function App() {
         : status === "loading" && !pages.length
           ? <EmptyState title="Loading…" />
           : pages.length
-            ? <PageGrid model={model} previews={previews} />
+            ? <PageGrid model={model} />
             : <EmptyState title="No HTML files found" path={docs?.path} />}
     </div>
   )

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import type { ComponentProps } from "react"
 import { cn } from "cn"
 import { decoded, displayDate } from "../../../widget/lib/dom.js"
@@ -109,7 +109,6 @@ export function ListRow({ page, active }: { page: DocPage; active: boolean }) {
 
 function GalleryCard({ page, active, preview }: { page: DocPage; active: boolean; preview?: PreviewModel }) {
   const label = pageLabel(page)
-  const setThumb = useCallback((element: HTMLDivElement | null) => preview?.watch(element), [preview])
 
   return (
     <a
@@ -118,7 +117,7 @@ function GalleryCard({ page, active, preview }: { page: DocPage; active: boolean
       title={page.title}
       aria-current={active ? "page" : undefined}
     >
-      <div className="docserve-sidebar__thumb" ref={setThumb}>
+      <div className="docserve-sidebar__thumb" ref={preview?.watch}>
         <iframe tabIndex={-1} title={label} data-src={page.url} />
       </div>
       <div className="docserve-sidebar__meta">
