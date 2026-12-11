@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "react"
 import type { ComponentProps, CSSProperties } from "react"
 import { PageList } from "./PageList.js"
 import { SidebarHeader } from "./SidebarHeader.js"
@@ -23,25 +22,12 @@ export function Sidebar({ model: _model }: SidebarProps) {
   const pagesOpen = model.pagesOpen.value
   const resizer = model.resizer
   const resizing = resizer.resizing.value
-  const width = `min(${resizer.width.value}px, 86vw)`
+  const width = model.width.value
 
   const style = {
     width,
     ...(docs && { "--docserve-sidebar-hue": String(docs.hue) }),
   } as CSSProperties
-
-  useLayoutEffect(() => {
-    if (!open) return
-    const html = document.documentElement
-    html.style.setProperty("--docserve-panel-left", width)
-    html.toggleAttribute("data-docserve-panel-left", true)
-
-    return () => {
-      html.style.removeProperty("--docserve-panel-left")
-      html.toggleAttribute("data-docserve-panel-left", false)
-    }
-  }, [open, width])
-
 
   return (
     <SidebarRoot
@@ -54,7 +40,12 @@ export function Sidebar({ model: _model }: SidebarProps) {
     >
       <SidebarHeader model={model} />
       <SidebarSection aria-label="Pages">
-        <SidebarSectionTrigger open={pagesOpen} onClick={model.togglePages}>Pages</SidebarSectionTrigger>
+        <SidebarSectionTrigger
+          open={pagesOpen}
+          onClick={model.togglePages}
+        >
+          Pages
+        </SidebarSectionTrigger>
         {pagesOpen && (
           <SidebarSectionContent aria-label="Pages" ref={preview.setRoot}>
             {status === "error"

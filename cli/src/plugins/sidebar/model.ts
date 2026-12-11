@@ -1,4 +1,4 @@
-import { effect, signal } from "@preact/signals-react"
+import { computed, effect, signal } from "@preact/signals-react"
 import { PreviewModel } from "#shared/client/preview-model.js"
 import { persisted } from "../../widget/lib/persisted-signal.js"
 import { ResizeModel } from "./resize-model.js"
@@ -23,6 +23,7 @@ export class SidebarModel {
   readonly grouping = persisted<SidebarGrouping>("docserve:sidebar:grouping", "month")
   readonly tree = new TreeModel(this.pages)
   readonly resizer = new ResizeModel()
+  readonly width = computed(() => `min(${this.resizer.width.value}px, 86vw)`)
   readonly preview = new PreviewModel()
   readonly open = persisted("docserve:sidebar:open", false)
   readonly pagesOpen = persisted("docserve:sidebar:pages-open", true)
@@ -48,11 +49,26 @@ export class SidebarModel {
     const disposers = [
       this.preview.subscribe(),
       this.#syncScroll(),
+      this.#syncPanel(),
     ]
 
     return () => {
       disposers.reverse().forEach(fn => fn())
     }
+  }
+
+  #syncPanel(): () => void {
+    return effect(() => {
+      if (!this.open.value) return
+      const html = document.documentElement
+      html.style.setProperty("--docserve-panel-left", this.width.value)
+      html.toggleAttribute("data-docserve-panel-left", true)
+
+      return () => {
+        html.style.removeProperty("--docserve-panel-left")
+        html.toggleAttribute("data-docserve-panel-left", false)
+      }
+    })
   }
 
   #syncScroll(): () => void {
